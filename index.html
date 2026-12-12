@@ -520,8 +520,9 @@ function tween(ms,fn){return new Promise(res=>{
 // 꾸미기 설정 (이 브라우저 + 연결되면 내 계정에도 저장)
 const SKEY='yut-skin-v1';
 // 기본 말판: 함께 올린 가죽 말판 그림 (칸 자리가 게임 칸과 딱 맞아서 시스템 칸은 숨김)
-const DEF_BG='leather-board.jpg',isDef=u=>u===DEF_BG;
-let SK={v:2,ps:130,snd:true,chars:[],ng:{s:100,x:0,y:0},nd:null,hideN:false,flip:false,bg:DEF_BG,bgRaw:DEF_BG,bz:100,bx:0,by:0,bgc:true,p0:'',p1:'',cell:'',cellB:'',cs:100,round:false,op:100,dots:false,ic:{},cut:true,ck:3};
+// 기본 캐릭터: 함께 올린 그림 셋 (빨강=검사, 파랑=은발 소년, 엘프는 목록에)
+const DEF_BG='leather-board.jpg',DEF_CH=['char-swordsman.png','char-boy.png','char-elf.png'],isDef=u=>u===DEF_BG||DEF_CH.includes(u);
+let SK={v:2,ps:130,snd:true,chars:DEF_CH.slice(),ng:{s:100,x:0,y:0},nd:null,hideN:false,flip:false,bg:DEF_BG,bgRaw:DEF_BG,bz:100,bx:0,by:0,bgc:true,p0:DEF_CH[0],p1:DEF_CH[1],cell:'',cellB:'',cs:100,round:false,op:100,dots:false,ic:{},cut:true,ck:3};
 // 웹 버전은 기본 말판(가죽)을 깔아 둠. 내가 꾸민 게 있으면 그게 우선
 if(window.YUT_DEFAULT_SKIN&&typeof window.YUT_DEFAULT_SKIN==='object')Object.assign(SK,window.YUT_DEFAULT_SKIN);
 try{Object.assign(SK,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
@@ -872,10 +873,12 @@ function pkRender(){
   const tag=u=>[0,1].filter(i=>PK.sel[i]===u);
   $('pkg').innerHTML=`<button class="ch${tag('').map(i=>' s'+i).join('')}" data-ch="" aria-label="기본 말"><span class="tkb p${PK.side}"></span><span class="tg2" style="background:#0008">기본</span></button>`
     +SK.chars.map((u,k)=>`<div class="ch${tag(u).map(i=>' s'+i).join('')}" style="padding:0"><button class="ch" style="border:0;width:100%;height:100%;background:none" data-ch="${k}" aria-label="${k+1}번 캐릭터"><img src="${esc(u)}" alt=""></button>${tag(u).map(i=>`<span class="tg2" style="background:var(--${i?'blue':'red'});${i?'left:auto;right:3px':''}">${i?'파랑':'빨강'}</span>`).join('')}<button class="del" data-del="${k}" aria-label="${k+1}번 캐릭터 지우기">×</button></div>`).join('')
-    +`<label class="ch">+ 캐릭터<br>추가<input type="file" accept="image/*" multiple id="pkadd"></label>`;
+    +`<label class="ch">+ 캐릭터<br>추가<input type="file" accept="image/*" multiple id="pkadd"></label>`
+    +(DEF_CH.some(u=>!SK.chars.includes(u))?`<button class="ch" data-defch>기본 캐릭터<br>넣기</button>`:'');
 }
 $('pick').addEventListener('click',e=>{
   const sd=e.target.closest('[data-side]');if(sd){PK.side=+sd.dataset.side;pkRender();return}
+  if(e.target.closest('[data-defch]')){const add=DEF_CH.filter(u=>!SK.chars.includes(u));SK.chars.push(...add);saveSkin();$('pkmsg').textContent=`기본 캐릭터 ${add.length}명을 넣었어요.`;pkRender();return}
   const dl=e.target.closest('[data-del]');if(dl){const u=SK.chars[+dl.dataset.del];SK.chars.splice(+dl.dataset.del,1);PK.sel=PK.sel.map(x=>x===u?'':x);saveSkin();pkRender();return}
   const c=e.target.closest('[data-ch]');if(c){PK.sel[PK.side]=c.dataset.ch===''?'':SK.chars[+c.dataset.ch];if(PK.mode==='pvp'&&PK.side===0)PK.side=1;pkRender();return}
 });
@@ -1924,7 +1927,7 @@ async function cloudSaveNow(){
   if(CLOUD.again){CLOUD.again=false;cloudSave()}
 }
 function cloudSave(){if(!CLOUD.ready)return;clearTimeout(CLOUD.t);CLOUD.t=setTimeout(cloudSaveNow,1200)}
-function hasCustom(){return !!((SK.bg&&!isDef(SK.bg))||SK.p0||SK.p1||SK.cell||SK.cellB||SK.chars.length||Object.keys(SK.ic).length||SK.nd||SK.nick)}
+function hasCustom(){const my=u=>u&&!isDef(u);return !!(my(SK.bg)||my(SK.p0)||my(SK.p1)||SK.cell||SK.cellB||SK.chars.some(my)||Object.keys(SK.ic).length||SK.nd||SK.nick)}
 async function cloudInit(){
   if(CLOUD.busyInit||CLOUD.ready)return;
   if(WEB){CLOUD.state='web';cloudNote();return}

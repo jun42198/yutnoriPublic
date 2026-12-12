@@ -18,6 +18,7 @@
 - `index.html` — 게임 전체 (원본 저장소의 `yutnori/build_web.py`로 만든 파일)
 - `peerjs.min.js` — [PeerJS](https://peerjs.com) 1.5.5, MIT 라이선스 (`PEERJS-LICENSE.txt`)
 
-## 기본 말판
+## 기본 말판과 캐릭터
 처음 열면 가죽 말판(leather-board.jpg)이 깔려 있어요. 이 게임을 위해 새로 디자인한 그림이에요.
 [꾸미기]에서 내 그림으로 바꾸거나 지울 수 있고, [가죽 말판] 버튼으로 언제든 되돌릴 수 있어요.
+기본 캐릭터 셋(char-swordsman.png, char-boy.png, char-elf.png)도 들어 있어요. 캐릭터를 지웠다면 캐릭터 고르기 화면의 [기본 캐릭터 넣기]로 다시 넣을 수 있어요.
