@@ -17,3 +17,7 @@
 ## 파일
 - `index.html` — 게임 전체 (원본 저장소의 `yutnori/build_web.py`로 만든 파일)
 - `peerjs.min.js` — [PeerJS](https://peerjs.com) 1.5.5, MIT 라이선스 (`PEERJS-LICENSE.txt`)
+
+## 기본 말판
+처음 열면 가죽 말판이 깔려 있어요. 이 저장소에서 새로 디자인한 그림이에요(`tools/leather_board.js`로 생성).
+[꾸미기]에서 내 그림으로 바꾸거나 지울 수 있고, 내가 꾸민 설정이 있으면 그게 먼저 적용돼요.
