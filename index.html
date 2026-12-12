@@ -522,16 +522,16 @@ const SKEY='yut-skin-v1';
 // 기본 말판: 함께 올린 가죽 말판 그림 (칸 자리가 게임 칸과 딱 맞아서 시스템 칸은 숨김)
 // 기본 캐릭터: 함께 올린 그림 넷 (빨강=검사, 파랑=은발 소년, 엘프·기사는 목록에)
 const DEF_BG='leather-board.jpg',DEF_CH=['char-swordsman.png','char-boy.png','char-elf.png','char-knight.png'],
-  DEF_IC={backstep:'ic-backstep.png',take:'ic-take.png',midas:'ic-midas.png',modo:'ic-modo.png'},
+  DEF_IC=Object.fromEntries(IDS.map(id=>[id,'ic-'+id+'.png'])),
   isDef=u=>u===DEF_BG||DEF_CH.includes(u)||Object.values(DEF_IC).includes(u);
 let SK={v:2,ps:130,snd:true,chars:DEF_CH.slice(),ng:{s:100,x:0,y:0},nd:null,hideN:false,flip:false,bg:DEF_BG,bgRaw:DEF_BG,bz:100,bx:0,by:0,bgc:true,p0:DEF_CH[0],p1:DEF_CH[1],cell:'',cellB:'',cs:100,round:false,op:100,dots:false,ic:{},cut:true,ck:3};
 // 웹 버전은 기본 말판(가죽)을 깔아 둠. 내가 꾸민 게 있으면 그게 우선
 if(window.YUT_DEFAULT_SKIN&&typeof window.YUT_DEFAULT_SKIN==='object')Object.assign(SK,window.YUT_DEFAULT_SKIN);
 try{Object.assign(SK,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
 // 기본 그림이 생기기 전에 저장된 꾸미기에도 한 번만 넣어 줌: 캐릭터는 목록 끝에, 말판은 비어 있을 때만
-// 1: 캐릭터·말판, 2: 초능력 아이콘 (내가 넣은 아이콘이 있는 칸은 그대로)
+// 1: 캐릭터·말판, 2·3: 초능력 아이콘 (내가 넣은 아이콘이 있는 칸은 그대로)
 function addDefaults(){
-  const v=SK.dv|0;if(v>=2)return false;
+  const v=SK.dv|0;if(v>=3)return false;
   if(v<1){
     if(!Array.isArray(SK.chars))SK.chars=[];
     for(const u of DEF_CH)if(!SK.chars.includes(u))SK.chars.push(u);
@@ -540,7 +540,7 @@ function addDefaults(){
   }
   if(!SK.ic||typeof SK.ic!=='object')SK.ic={};
   for(const id in DEF_IC)if(!SK.ic[id])SK.ic[id]=DEF_IC[id];
-  SK.dv=2;return true;
+  SK.dv=3;return true;
 }
 if(addDefaults())try{localStorage.setItem(SKEY,JSON.stringify(SK))}catch(e){}
 if(!SK.ic||typeof SK.ic!=='object')SK.ic={};
@@ -1968,7 +1968,7 @@ async function cloudInit(){
       mapImages(keep,u=>okBlob(u)||isData(u)||isDef(u)?u:'');
       if(Array.isArray(keep.chars))keep.chars=keep.chars.filter(Boolean);
       Object.assign(SK,keep);
-      const mig=!(keep.dv>=2);if(mig){SK.dv=keep.dv|0;addDefaults()}
+      const mig=!(keep.dv>=3);if(mig){SK.dv=keep.dv|0;addDefaults()}
       if(!SK.ic||typeof SK.ic!=='object')SK.ic={};if(!Array.isArray(SK.chars))SK.chars=[];
       if(!SK.ng||typeof SK.ng!=='object')SK.ng={s:100,x:0,y:0};if(!Array.isArray(SK.nd)||SK.nd.length!==29)SK.nd=null;
       try{localStorage.setItem(SKEY,JSON.stringify(SK))}catch(_){}
