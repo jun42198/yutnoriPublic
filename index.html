@@ -558,9 +558,9 @@ function tween(ms,fn){return new Promise(res=>{
 // 꾸미기 설정 (이 브라우저 + 연결되면 내 계정에도 저장)
 const SKEY='yut-skin-v1';
 // 기본 말판: 함께 올린 가죽 말판 그림 (칸 자리가 게임 칸과 딱 맞아서 시스템 칸은 숨김)
-// 기본 캐릭터: 처음 넷(빨강=검사, 파랑=은발 소년) + 나중에 더한 다섯
-const CH_V4=['char-mage.png','char-blade.png','char-star.png','char-archer.png','char-cyber.png'],
-  DEF_BG='leather-board.jpg',DEF_CH=['char-swordsman.png','char-boy.png','char-elf.png','char-knight.png',...CH_V4],
+// 기본 캐릭터: 처음 넷(빨강=검사, 파랑=은발 소년) + 나중에 더한 것들 (버전별)
+const CH_ADD={4:['char-mage.png','char-blade.png','char-star.png','char-archer.png','char-cyber.png'],5:['char-sorceress.png']},
+  DEF_BG='leather-board.jpg',DEF_CH=['char-swordsman.png','char-boy.png','char-elf.png','char-knight.png',...Object.values(CH_ADD).flat()],
   DEF_IC=Object.fromEntries(IDS.map(id=>[id,'ic-'+id+'.png'])),
   isDef=u=>u===DEF_BG||DEF_CH.includes(u)||Object.values(DEF_IC).includes(u);
 let SK={v:2,ps:130,snd:true,chars:DEF_CH.slice(),ng:{s:100,x:0,y:0},nd:null,hideN:false,flip:false,bg:DEF_BG,bgRaw:DEF_BG,bz:100,bx:0,by:0,bgc:true,p0:DEF_CH[0],p1:DEF_CH[1],cell:'',cellB:'',cs:100,round:false,op:100,dots:false,ic:{},cut:true,ck:3};
@@ -568,9 +568,9 @@ let SK={v:2,ps:130,snd:true,chars:DEF_CH.slice(),ng:{s:100,x:0,y:0},nd:null,hide
 if(window.YUT_DEFAULT_SKIN&&typeof window.YUT_DEFAULT_SKIN==='object')Object.assign(SK,window.YUT_DEFAULT_SKIN);
 try{Object.assign(SK,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
 // 기본 그림이 생기기 전에 저장된 꾸미기에도 한 번만 넣어 줌: 캐릭터는 목록 끝에, 말판은 비어 있을 때만
-// 1: 캐릭터·말판, 2·3: 초능력 아이콘, 4: 캐릭터 다섯 더 (내가 넣은 아이콘이 있는 칸은 그대로)
+// 1: 캐릭터·말판, 2·3: 초능력 아이콘, 4·5: 캐릭터 더 (내가 넣은 아이콘이 있는 칸은 그대로)
 function addDefaults(){
-  const v=SK.dv|0;if(v>=4)return false;
+  const v=SK.dv|0;if(v>=5)return false;
   if(v<1){
     if(!Array.isArray(SK.chars))SK.chars=[];
     for(const u of DEF_CH)if(!SK.chars.includes(u))SK.chars.push(u);
@@ -580,8 +580,8 @@ function addDefaults(){
   if(!SK.ic||typeof SK.ic!=='object')SK.ic={};
   if(v<3)for(const id in DEF_IC)if(!SK.ic[id])SK.ic[id]=DEF_IC[id];
   if(!Array.isArray(SK.chars))SK.chars=[];
-  for(const u of CH_V4)if(!SK.chars.includes(u))SK.chars.push(u);
-  SK.dv=4;return true;
+  for(const k in CH_ADD)if(v<+k)for(const u of CH_ADD[k])if(!SK.chars.includes(u))SK.chars.push(u);
+  SK.dv=5;return true;
 }
 if(addDefaults())try{localStorage.setItem(SKEY,JSON.stringify(SK))}catch(e){}
 if(!SK.ic||typeof SK.ic!=='object')SK.ic={};
@@ -2035,7 +2035,7 @@ async function cloudInit(){
       mapImages(keep,u=>okBlob(u)||isData(u)||isDef(u)?u:'');
       if(Array.isArray(keep.chars))keep.chars=keep.chars.filter(Boolean);
       Object.assign(SK,keep);
-      const mig=!(keep.dv>=4);if(mig){SK.dv=keep.dv|0;addDefaults()}
+      const mig=!(keep.dv>=5);if(mig){SK.dv=keep.dv|0;addDefaults()}
       if(!SK.ic||typeof SK.ic!=='object')SK.ic={};if(!Array.isArray(SK.chars))SK.chars=[];
       if(!SK.ng||typeof SK.ng!=='object')SK.ng={s:100,x:0,y:0};if(!Array.isArray(SK.nd)||SK.nd.length!==29)SK.nd=null;
       try{localStorage.setItem(SKEY,JSON.stringify(SK))}catch(_){}

@@ -21,5 +21,5 @@
 ## 기본 말판과 캐릭터
 처음 열면 가죽 말판(leather-board.jpg)이 깔려 있어요. 이 게임을 위해 새로 디자인한 그림이에요.
 [꾸미기]에서 내 그림으로 바꾸거나 지울 수 있고, [가죽 말판] 버튼으로 언제든 되돌릴 수 있어요.
-기본 캐릭터 아홉(char-swordsman, char-boy, char-elf, char-knight, char-mage, char-blade, char-star, char-archer, char-cyber)도 들어 있어요. 캐릭터를 지웠다면 캐릭터 고르기 화면의 [기본 캐릭터 넣기]로 다시 넣을 수 있어요.
+기본 캐릭터 열(char-swordsman, char-boy, char-elf, char-knight, char-mage, char-blade, char-star, char-archer, char-cyber, char-sorceress)도 들어 있어요. 캐릭터를 지웠다면 캐릭터 고르기 화면의 [기본 캐릭터 넣기]로 다시 넣을 수 있어요.
 초능력 16개 모두 기본 아이콘이 들어 있어요. [꾸미기]의 [기본 아이콘 넣기]로 되돌릴 수 있어요.
