@@ -429,7 +429,7 @@ details h3{font-size:16px;margin:14px 0 6px}
     <div class="sk" style="grid-template-columns:minmax(0,1fr)"><div><label for="cutk"><b>누끼 세기</b></label>
       <p class="note">주인공까지 지워지면 약하게, 배경이 남으면 강하게. 바꾸면 방금 올린 사진에 다시 적용돼요.</p>
       <input type="range" id="cutk" min="1" max="5" step="1" aria-valuetext="보통"></div></div>
-    <div class="skh"><b>초능력 아이콘</b><button data-clear="icall">아이콘 모두 지우기</button></div>
+    <div class="skh"><b>초능력 아이콘</b><button data-clear="icall">아이콘 모두 지우기</button><button id="icdef">기본 아이콘 넣기</button></div>
     <div class="ics" id="ics"></div>
     <p id="skmsg" aria-live="polite"></p>
     <div class="btns"><button id="skclose">닫기</button></div>
@@ -521,19 +521,26 @@ function tween(ms,fn){return new Promise(res=>{
 const SKEY='yut-skin-v1';
 // 기본 말판: 함께 올린 가죽 말판 그림 (칸 자리가 게임 칸과 딱 맞아서 시스템 칸은 숨김)
 // 기본 캐릭터: 함께 올린 그림 넷 (빨강=검사, 파랑=은발 소년, 엘프·기사는 목록에)
-const DEF_BG='leather-board.jpg',DEF_CH=['char-swordsman.png','char-boy.png','char-elf.png','char-knight.png'],isDef=u=>u===DEF_BG||DEF_CH.includes(u);
+const DEF_BG='leather-board.jpg',DEF_CH=['char-swordsman.png','char-boy.png','char-elf.png','char-knight.png'],
+  DEF_IC={backstep:'ic-backstep.png',take:'ic-take.png',midas:'ic-midas.png',modo:'ic-modo.png'},
+  isDef=u=>u===DEF_BG||DEF_CH.includes(u)||Object.values(DEF_IC).includes(u);
 let SK={v:2,ps:130,snd:true,chars:DEF_CH.slice(),ng:{s:100,x:0,y:0},nd:null,hideN:false,flip:false,bg:DEF_BG,bgRaw:DEF_BG,bz:100,bx:0,by:0,bgc:true,p0:DEF_CH[0],p1:DEF_CH[1],cell:'',cellB:'',cs:100,round:false,op:100,dots:false,ic:{},cut:true,ck:3};
 // 웹 버전은 기본 말판(가죽)을 깔아 둠. 내가 꾸민 게 있으면 그게 우선
 if(window.YUT_DEFAULT_SKIN&&typeof window.YUT_DEFAULT_SKIN==='object')Object.assign(SK,window.YUT_DEFAULT_SKIN);
 try{Object.assign(SK,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
 // 기본 그림이 생기기 전에 저장된 꾸미기에도 한 번만 넣어 줌: 캐릭터는 목록 끝에, 말판은 비어 있을 때만
+// 1: 캐릭터·말판, 2: 초능력 아이콘 (내가 넣은 아이콘이 있는 칸은 그대로)
 function addDefaults(){
-  if(SK.dv>=1)return false;SK.dv=1;
-  if(!Array.isArray(SK.chars))SK.chars=[];
-  for(const u of DEF_CH)if(!SK.chars.includes(u))SK.chars.push(u);
-  if(!SK.p0&&!SK.p1){SK.p0=DEF_CH[0];SK.p1=DEF_CH[1]}
-  if(!SK.bg){SK.bg=SK.bgRaw=DEF_BG;SK.bz=100;SK.bx=0;SK.by=0;SK.nd=null;SK.ng={s:100,x:0,y:0}}
-  return true;
+  const v=SK.dv|0;if(v>=2)return false;
+  if(v<1){
+    if(!Array.isArray(SK.chars))SK.chars=[];
+    for(const u of DEF_CH)if(!SK.chars.includes(u))SK.chars.push(u);
+    if(!SK.p0&&!SK.p1){SK.p0=DEF_CH[0];SK.p1=DEF_CH[1]}
+    if(!SK.bg){SK.bg=SK.bgRaw=DEF_BG;SK.bz=100;SK.bx=0;SK.by=0;SK.nd=null;SK.ng={s:100,x:0,y:0}}
+  }
+  if(!SK.ic||typeof SK.ic!=='object')SK.ic={};
+  for(const id in DEF_IC)if(!SK.ic[id])SK.ic[id]=DEF_IC[id];
+  SK.dv=2;return true;
 }
 if(addDefaults())try{localStorage.setItem(SKEY,JSON.stringify(SK))}catch(e){}
 if(!SK.ic||typeof SK.ic!=='object')SK.ic={};
@@ -1937,7 +1944,7 @@ async function cloudSaveNow(){
   if(CLOUD.again){CLOUD.again=false;cloudSave()}
 }
 function cloudSave(){if(!CLOUD.ready)return;clearTimeout(CLOUD.t);CLOUD.t=setTimeout(cloudSaveNow,1200)}
-function hasCustom(){const my=u=>u&&!isDef(u);return !!(my(SK.bg)||my(SK.p0)||my(SK.p1)||SK.cell||SK.cellB||SK.chars.some(my)||Object.keys(SK.ic).length||SK.nd||SK.nick)}
+function hasCustom(){const my=u=>u&&!isDef(u);return !!(my(SK.bg)||my(SK.p0)||my(SK.p1)||SK.cell||SK.cellB||SK.chars.some(my)||Object.values(SK.ic).some(my)||SK.nd||SK.nick)}
 async function cloudInit(){
   if(CLOUD.busyInit||CLOUD.ready)return;
   if(WEB){CLOUD.state='web';cloudNote();return}
@@ -1961,7 +1968,7 @@ async function cloudInit(){
       mapImages(keep,u=>okBlob(u)||isData(u)||isDef(u)?u:'');
       if(Array.isArray(keep.chars))keep.chars=keep.chars.filter(Boolean);
       Object.assign(SK,keep);
-      const mig=!(keep.dv>=1);if(mig){SK.dv=0;addDefaults()}
+      const mig=!(keep.dv>=2);if(mig){SK.dv=keep.dv|0;addDefaults()}
       if(!SK.ic||typeof SK.ic!=='object')SK.ic={};if(!Array.isArray(SK.chars))SK.chars=[];
       if(!SK.ng||typeof SK.ng!=='object')SK.ng={s:100,x:0,y:0};if(!Array.isArray(SK.nd)||SK.nd.length!==29)SK.nd=null;
       try{localStorage.setItem(SKEY,JSON.stringify(SK))}catch(_){}
@@ -2149,6 +2156,7 @@ $('skin').addEventListener('change',async e=>{
 $('bgop').addEventListener('input',e=>{SK.op=+e.target.value;applySkin();saveSkin()});
 for(const[id,key]of[['bgz','bz'],['bgx','bx'],['bgy','by']])$(id).addEventListener('input',e=>{SK[key]=+e.target.value;placeBg();saveSkin()});
 $('bgc').addEventListener('change',e=>{SK.bgc=e.target.checked;saveSkin()});
+$('icdef').addEventListener('click',()=>{let n=0;for(const id in DEF_IC)if(!SK.ic[id]){SK.ic[id]=DEF_IC[id];n++}$('skmsg').textContent=n?`기본 아이콘 ${n}개를 넣었어요.`:'기본 아이콘이 이미 다 들어 있어요.';applySkin();saveSkin()});
 $('bgdef').addEventListener('click',()=>{SK.bg=SK.bgRaw=DEF_BG;SK.bz=100;SK.bx=0;SK.by=0;SK.op=100;SK.nd=null;SK.ng={s:100,x:0,y:0};$('skmsg').textContent='기본 가죽 말판으로 바꿨어요.';applySkin();saveSkin()});
 $('bgreset').addEventListener('click',()=>{if(!SK.bgRaw)return;SK.bg=SK.bgRaw;SK.bz=100;SK.bx=0;SK.by=0;$('skmsg').textContent='올린 사진 그대로 돌렸어요.';applySkin();saveSkin()});
 $('bgfit').addEventListener('click',async()=>{if(!SK.bgRaw){$('skmsg').textContent='먼저 말판 배경 사진을 골라 주세요.';return}const o=SK.bgc;SK.bgc=true;$('skmsg').textContent=await setBg(SK.bgRaw);SK.bgc=o;applySkin();saveSkin()});
